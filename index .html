@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجري</title>
+  <style>
+    :root {
+      --bg: #fff8fa;
+      --card: #ffffff;
+      --accent: #f3a6be;
+      --accent-dark: #d97a99;
+      --text: #222222;
+      --muted: #666666;
+      --border: #ead7de;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--accent); color: #fff;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card img { width: 100%; height: 170px; object-fit: cover; border-radius: 10px; background: #f3f3f3; }
+    .price { font-weight: 700; }
+    .badge-sold {
+      display: inline-block; background: #222; color: #fff;
+      font-size: 12px; padding: 3px 8px; border-radius: 999px; width: fit-content;
+    }
+    button {
+      border: 0; border-radius: 10px; padding: 10px 12px; cursor: pointer;
+      background: var(--accent); color: #fff; font-weight: 700;
+    }
+    button:disabled { background: #bdbdbd; cursor: not-allowed; }
+    .box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: grid; gap: 10px;
+    }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #f1e6ea; padding-bottom: 8px; }
+    .qty button { padding: 4px 10px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .radio-row { display: flex; gap: 16px; align-items: center; }
+    .radio-row label { display: flex; gap: 6px; align-items: center; width: auto; }
+    .summary-line { display: flex; justify-content: space-between; font-size: 15px; }
+    .total { font-weight: 800; font-size: 18px; color: var(--accent-dark); }
+    .msg { padding: 10px; border-radius: 10px; font-size: 14px; display: none; }
+    .ok { background: #e8f7ee; color: #1b6b3a; display: block; }
+    .err { background: #fdecec; color: #9b1c1c; display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="storeName">متجري</div>
+    <div id="headerCart">0 دج</div>
+  </header>
+
+  <main class="container">
+    <section class="grid" id="productsGrid"></section>
+
+    <section class="box">
+      <h3 style="margin:0">الحقيبة</h3>
+      <div id="cartItems">الحقيبة فارغة.</div>
+    </section>
+
+    <form class="box" id="orderForm">
+      <h3 style="margin:0">معلومات الزبون والتوصيل</h3>
+      <div class="row-2">
+        <input required name="name" placeholder="الاسم واللقب" />
+        <input required name="phone" placeholder="رقم الهاتف" />
+      </div>
+      <div class="row-2">
+        <select required id="wilayaSelect" name="wilaya"></select>
+        <input required name="commune" placeholder="البلدية" />
+      </div>
+      <input required name="address" placeholder="العنوان الكامل" />
+      <div class="radio-row">
+        <label><input type="radio" name="deliveryType" value="home" checked /> للمنزل</label>
+        <label><input type="radio" name="deliveryType" value="desk" /> لمكتب التوصيل</label>
+      </div>
+      <textarea name="notes" rows="2" placeholder="ملاحظاتك..."></textarea>
+
+      <div class="summary-line"><span>سعر المنتجات</span><span id="subtotalText">0 دج</span></div>
+      <div class="summary-line"><span>سعر التوصيل</span><span id="shippingText">0 دج</span></div>
+      <div class="summary-line total"><span>التكلفة الإجمالية</span><span id="totalText">0 دج</span></div>
+
+      <button type="submit" id="submitBtn">أطلب الآن</button>
+      <div id="statusMsg" class="msg"></div>
+    </form>
+  </main>
+
+  <script>
+    // ========= عدّلي هنا فقط =========
+    const CONFIG = {
+      storeName: "متجري",
+      currency: "دج",
+      // اختياري: ضعي رابط Google Apps Script لحفظ الطلبات في Sheet
+      sheetWebhookUrl: "",
+      // اختياري: لإشعار Telegram مباشر (الأفضل وضعه في Apps Script/Worker لاحقاً لحماية التوكن)
+      telegramBotToken: "",
+      telegramChatId: ""
+    };
+
+    const PRODUCTS = [
+      { id: 1, name: "ملصقات 1", price: 200, image: "prod-1.jpg", soldOut: false },
+      { id: 2, name: "منتج 2", price: 1200, image: "prod-2.jpg", soldOut: false },
+      { id: 3, name: "منتج 3", price: 2500, image: "prod-3.jpg", soldOut: true }
+    ];
+
+    // [الولاية, سعر المنزل, سعر المكتب]
+    const WILAYAS = [
+      ["16 - الجزائر", 400, 250],
+      ["31 - وهران", 700, 450],
+      ["25 - قسنطينة", 700, 450],
+      ["19 - سطيف", 650, 400]
+    ];
+    // =================================
+
+    const cart = {};
+    document.getElementById("storeName").textContent = CONFIG.storeName;
+
+    const wilayaSelect = document.getElementById("wilayaSelect");
+    wilayaSelect.innerHTML =
+      `<option value="">اختر ولايتك</option>` +
+      WILAYAS.map((w, i) => `<option value="${i}">${w[0]}</option>`).join("");
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = PRODUCTS.map(p => `
+        <div class="card">
+          <img src="${p.image}" alt="${p.name}" onerror="this.style.background='#eee'" />
+          <div>${p.name}</div>
+          <div class="price">${p.price} ${CONFIG.currency}</div>
+          ${p.soldOut ? `<span class="badge-sold">Sold Out</span>` : ``}
+          <button ${p.soldOut ? "disabled" : ""} onclick="addToCart(${p.id})">
+            ${p.soldOut ? "نفد المخزون" : "أضف إلى الحقيبة"}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p || p.soldOut) return;
+      cart[id] = (cart[id] || 0) + 1;
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      if (!cart[id]) return;
+      cart[id] += delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderCart();
+    }
+
+    function getSubtotal() {
+      return Object.entries(cart).reduce((sum, [id, qty]) => {
+        const p = PRODUCTS.find(x => x.id === Number(id));
+        return sum + (p ? p.price * qty : 0);
+      }, 0);
+    }
+
+    function getShipping() {
+      const idx = wilayaSelect.value;
+      if (idx === "" || getSubtotal() === 0) return 0;
+      const type = document.querySelector('input[name="deliveryType"]:checked').value;
+      return type === "desk" ? WILAYAS[idx][2] : WILAYAS[idx][1];
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      const entries = Object.entries(cart);
+      if (!entries.length) {
+        box.textContent = "الحقيبة فارغة.";
+      } else {
+        box.innerHTML = entries.map(([id, qty]) => {
+          const p = PRODUCTS.find(x => x.id === Number(id));
+          return `
+            <div class="cart-item">
+              <div>${p.name} (${p.price} ${CONFIG.currency})</div>
+              <div class="qty">
+                <button type="button" onclick="changeQty(${p.id}, -1)">-</button>
+                <span style="margin:0 8px">${qty}</span>
+                <button type="button" onclick="changeQty(${p.id}, 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const sub = getSubtotal();
+      const ship = getShipping();
+      const total = sub + ship;
+      document.getElementById("headerCart").textContent = `${sub} ${CONFIG.currency}`;
+      document.getElementById("subtotalText").textContent = `${sub} ${CONFIG.currency}`;
+      document.getElementById("shippingText").textContent = `${ship} ${CONFIG.currency}`;
+      document.getElementById("totalText").textContent = `${total} ${CONFIG.currency}`;
+    }
+
+    wilayaSelect.addEventListener("change", updateTotals);
+    document.querySelectorAll('input[name="deliveryType"]').forEach(r => r.addEventListener("change", updateTotals));
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("statusMsg");
+      statusEl.className = "msg";
+
+      const subtotal = getSubtotal();
+      if (subtotal === 0) {
+        statusEl.textContent = "أضيفي منتجاً واحداً على الأقل قبل الطلب.";
+        statusEl.classList.add("err");
+        return;
+      }
+
+      const fd = new FormData(e.target);
+      const wIdx = wilayaSelect.value;
+      const wilayaName = wIdx !== "" ? WILAYAS[wIdx][0] : "";
+      const shipping = getShipping();
+      const total = subtotal + shipping;
+      const itemsText = Object.entries(cart).map(([id, qty]) => {
+        const p = PRODUCTS.find(x => x.id === Number(id));
+        return `${qty}x ${p.name}`;
+      }).join(" | ");
+
+      const payload = {
+        name: fd.get("name"),
+        phone: fd.get("phone"),
+        wilaya: wilayaName,
+        commune: fd.get("commune"),
+        address: fd.get("address"),
+        deliveryType: fd.get("deliveryType") === "desk" ? "مكتب التوصيل" : "للمنزل",
+        notes: fd.get("notes") || "",
+        items: itemsText,
+        subtotal,
+        shipping,
+        total
+      };
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+
+      try {
+        if (CONFIG.sheetWebhookUrl) {
+          await fetch(CONFIG.sheetWebhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+        if (CONFIG.telegramBotToken && CONFIG.telegramChatId) {
+          const text =
+            `طلب جديد:\n` +
+            `الاسم: ${payload.name}\nالهاتف: ${payload.phone}\n` +
+            `الولاية: ${payload.wilaya} - ${payload.commune}\nالعنوان: ${payload.address}\n` +
+            `التوصيل: ${payload.deliveryType}\nالمنتجات: ${payload.items}\n` +
+            `الإجمالي: ${payload.total} ${CONFIG.currency}`;
+          await fetch(`https://api.telegram.org/bot${CONFIG.telegramBotToken}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: CONFIG.telegramChatId, text })
+          });
+        }
+        statusEl.textContent = "تم تسجيل طلبك، سنتصل بك للتأكيد.";
+        statusEl.classList.add("ok");
+        e.target.reset();
+        Object.keys(cart).forEach(k => delete cart[k]);
+        renderCart();
+      } catch (err) {
+        statusEl.textContent = "تعذر إرسال الطلب حالياً، جرّبي مرة أخرى.";
+        statusEl.classList.add("err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
