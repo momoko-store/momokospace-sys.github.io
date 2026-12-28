@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>متجري</title>
+  <title>Momoko Space</title>
   <style>
     :root {
       --bg: #fff8fa;
@@ -23,6 +23,17 @@
       font-weight: 700;
     }
     .container { max-width: 760px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+    .hero {
+      background: linear-gradient(135deg, #ffe5ee, #ffffff);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      display: grid;
+      gap: 6px;
+    }
+    .hero-title { margin: 0; font-size: 24px; color: var(--accent-dark); font-weight: 800; }
+    .hero-sub { margin: 0; color: var(--muted); font-size: 15px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -62,6 +73,7 @@
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: #fff; color: var(--text);
     }
+    .card select { padding: 7px 10px; font-size: 13px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .radio-row { display: flex; gap: 16px; align-items: center; }
     .radio-row label { display: flex; gap: 6px; align-items: center; width: auto; }
@@ -74,11 +86,16 @@
 </head>
 <body>
   <header>
-    <div id="storeName">متجري</div>
+    <div id="storeName">Momoko Space</div>
     <div id="headerCart">0 دج</div>
   </header>
 
   <main class="container">
+    <section class="hero">
+      <h1 class="hero-title">welcome in momoko space</h1>
+      <p class="hero-sub">بداية التسوق — اختاري قطعك المفضلة وأضيفيها إلى الحقيبة</p>
+    </section>
+
     <section class="grid" id="productsGrid"></section>
 
     <section class="box">
@@ -115,61 +132,95 @@
   <script>
     // ========= عدّلي هنا فقط =========
     const CONFIG = {
-      storeName: "متجري",
+      storeName: "Momoko Space",
       currency: "دج",
       sheetWebhookUrl: "",
       telegramBotToken: "123456789:ABC...",
       telegramChatId: "7145108502"
     };
 
-    // كل منتج يدعم مصفوفة images بصورتين أو أكثر
+    // مدمج حسب النوع والسعر فقط + دعم اختيار الموديل
     const PRODUCTS = [
-
-  { id: 1, name: "سنسلة هالو كيتي 1", price: 250, images: ["snsla.hellokitty.jpg"], soldOut: false },
-  { id: 2, name: "سنسلة هالو كيتي 2", price: 250, images: ["snsla.hello.kitty.jpg"], soldOut: false },
-  { id: 3, name: "سنسلة هالو كيتي 3", price: 250, images: ["snsla.hllo.kitty.jpg"], soldOut: false },
-  { id: 4, name: "سنسلة هالو كيتي 4", price: 250, images: ["sanla.helo.kitty.jpg"], soldOut: false },
-  { id: 5, name: "سنسلة هالو كيتي 5", price: 250, images: ["sensla.hello.kitty.jpg"], soldOut: false },
-  { id: 6, name: "سنسلة هالو كيتي 6", price: 250, images: ["snslia.hellow.kity.jpg"], soldOut: false },
-  { id: 7, name: "سنسلة هالو كيتي 7", price: 250, images: ["sensila.helio.kity.jpg"], soldOut: false },
-  { id: 8, name: "سنسلة هالو كيتي 8", price: 250, images: ["snisla.holo.kityy.jpg"], soldOut: false },
-  { id: 9, name: "سنسلة هالو كيتي 9", price: 250, images: ["sensla.heloow.kity.jpg"], soldOut: false },
-  { id: 10, name: "سنسلة هالو كيتي 10", price: 250, images: ["sensala.hello.kitty.jpg"], soldOut: false },
-  { id: 11, name: "سنسلة هالو كيتي 11", price: 250, images: ["sensla.holo.kity.jpg"], soldOut: false },
-      
-      { id: 12, name: "سنسلة 1", price: 600, images: ["nickles1.jpg"], soldOut: false },
-  { id: 13, name: "سنسلة 2", price: 600, images: ["neckles2.jpg"], soldOut: false },
-  { id: 14, name: "سنسلة 3", price: 600, images: ["neckles3.jpg"], soldOut: false },
-  { id: 15, name: "سنسلة 4", price: 500, images: ["neckless4sheep.jpg"], soldOut: false },
-  { id: 16, name: "سنسلة ملونة 1", price: 250, images: ["colornckless1.jpg"], soldOut: false },
-  { id: 17, name: "سنسلة ملونة 2", price: 250, images: ["clorneckles2.jpg"], soldOut: false },
-  { id: 18, name: "سنسلة ملونة 3", price: 250, images: ["colorneckless3.jpg"], soldOut: false },
-  { id: 19, name: "سنسلة ملونة 4", price: 250, images: ["colorneckelss4.jpg"], soldOut: false },
-  { id: 20, name: "سنسلة ملونة 5", price: 250, images: ["colorneckless5.jpg"], soldOut: false },
-    { id: 21, name: "إكسسوار شعر 1", price: 300, images: ["hairthing1.jpg"], soldOut: false },
-  { id: 22, name: "كراي", price: 300, images: ["cry.jpg"], soldOut: false },
-  { id: 23, name: "حقيبة", price: 150, images: ["bag.jpg"], soldOut: false },
-  { id: 24, name: "قط شعر أبيض", price: 200, images: ["whitehaircat.jpg"], soldOut: false },
-  { id: 25, name: "قط شعر", price: 15, images: ["haircat.jpg"], soldOut: false },
-  { id: 26, name: "قط", price: 700, images: ["cat.jpg"], soldOut: false },
-  { id: 27, name: "سنسلة فواكه", price: 250, images: ["fruitneckles.jpg"], soldOut: false },
-  { id: 28, name: "ماي ليتل بوني", price: 300, images: ["mylitrlpony.jpg"], soldOut: false }
-
-];
-
+      {
+        id: 1,
+        name: "سلاسل هالو كيتي",
+        price: 250,
+        variants: [
+          "موديل 1", "موديل 2", "موديل 3", "موديل 4", "موديل 5",
+          "موديل 6", "موديل 7", "موديل 8", "موديل 9", "موديل 10", "موديل 11"
+        ],
+        images: [
+          "snsla.hellokitty.jpg",
+          "snsla.hello.kitty.jpg",
+          "snsla.hllo.kitty.jpg",
+          "sanla.helo.kitty.jpg",
+          "sensla.hello.kitty.jpg",
+          "snslia.hellow.kity.jpg",
+          "sensila.helio.kity.jpg",
+          "snisla.holo.kityy.jpg",
+          "sensla.heloow.kity.jpg",
+          "sensala.hello.kitty.jpg",
+          "sensla.holo.kity.jpg"
+        ],
+        soldOut: false
+      },
+      {
+        id: 2,
+        name: "سلاسل ملونة",
+        price: 250,
+        variants: ["لون 1", "لون 2", "لون 3", "لون 4", "لون 5"],
+        images: [
+          "colornckless1.jpg",
+          "clorneckles2.jpg",
+          "colorneckless3.jpg",
+          "colorneckelss4.jpg",
+          "colorneckless5.jpg"
+        ],
+        soldOut: false
+      },
+      { id: 3, name: "سنسلة 1", price: 600, images: ["nickles1.jpg"], soldOut: false },
+      { id: 4, name: "سنسلة 2", price: 600, images: ["neckles2.jpg"], soldOut: false },
+      { id: 5, name: "سنسلة 3", price: 600, images: ["neckles3.jpg"], soldOut: false },
+      { id: 6, name: "سنسلة 4", price: 500, images: ["neckless4sheep.jpg"], soldOut: false },
+      { id: 7, name: "إكسسوار شعر 1", price: 300, images: ["hairthing1.jpg"], soldOut: false },
+      { id: 8, name: "كراي", price: 300, images: ["cry.jpg"], soldOut: false },
+      { id: 9, name: "حقيبة", price: 150, images: ["bag.jpg"], soldOut: false },
+      { id: 10, name: "قط شعر أبيض", price: 200, images: ["whitehaircat.jpg"], soldOut: false },
+      { id: 11, name: "قط شعر", price: 15, images: ["haircat.jpg"], soldOut: false },
+      { id: 12, name: "قط", price: 700, images: ["cat.jpg"], soldOut: false },
+      { id: 13, name: "سنسلة فواكه", price: 250, images: ["fruitneckles.jpg"], soldOut: false },
+      { id: 14, name: "ماي ليتل بوني", price: 300, images: ["mylitrlpony.jpg"], soldOut: false }
     ];
 
     // [الولاية, سعر المنزل, سعر المكتب]
     const WILAYAS = [
-      ["16 - الجزائر", 400, 250],
-      ["31 - وهران", 700, 450],
-      ["25 - قسنطينة", 700, 450],
-      ["19 - سطيف", 650, 400]
+      ["16 - الجزائر (Alger)", 500, 350],
+      ["09 - البليدة (Blida)", 650, 450],
+      ["35 - بومرداس (Boumerdès)", 650, 450],
+      ["42 - تيبازة (Tipaza)", 650, 500],
+      ["10 - البويرة (Bouira)", 700, 450],
+      ["26 - المدية (Médéa)", 800, 500],
+      ["31 - وهران (Oran)", 800, 500],
+      ["19 - سطيف (Sétif)", 800, 450],
+      ["06 - بجاية (Béjaïa)", 800, 500],
+      ["15 - تيزي وزو (TiziOuzou)", 750, 450],
+      ["25 - قسنطينة (Constantine)", 800, 450],
+      ["23 - عنابة (Annaba)", 800, 550],
+      ["27 - مستغانم (Mostaganem)", 800, 550],
+      ["02 - الشلف (Chlef)", 750, 450],
+      ["34 - برج بوعريريج (BordjBouArreridj)", 800, 500],
+      ["44 - عين الدفلى (AïnDefla)", 750, 450],
+      ["48 - غليزان (Relizane)", 800, 450],
+      ["05 - باتنة (Batna)", 800, 550],
+      ["13 - تلمسان (Tlemcen)", 850, 500],
+      ["21 - سكيكدة (Skikda)", 850, 500],
+      ["14 - تيارت (Tiaret)", 900, 500]
     ];
     // =================================
 
-    const cart = {};
+    const cart = {}; // key: `${id}::${variant}` -> qty
     const imageIndices = {};
+    const selectedVariants = {};
     document.getElementById("storeName").textContent = CONFIG.storeName;
 
     const wilayaSelect = document.getElementById("wilayaSelect");
@@ -182,13 +233,41 @@
       return p.image ? [p.image] : [];
     }
 
+    function getVariants(p) {
+      if (Array.isArray(p.variants) && p.variants.length) return p.variants;
+      return [];
+    }
+
+    function getActiveVariant(p, idx) {
+      const variants = getVariants(p);
+      if (!variants.length) return "";
+      if (selectedVariants[p.id]) return selectedVariants[p.id];
+      return variants[idx] || variants[0];
+    }
+
+    function setProductVariant(id, variant) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      selectedVariants[id] = variant;
+      const variants = getVariants(p);
+      const vIdx = variants.indexOf(variant);
+      const imgs = getProductImages(p);
+      if (vIdx >= 0 && vIdx < imgs.length) {
+        imageIndices[id] = vIdx;
+        renderProducts();
+      }
+    }
+
     function changeProductImage(id, delta) {
       const p = PRODUCTS.find(x => x.id === id);
       if (!p) return;
       const imgs = getProductImages(p);
       if (imgs.length <= 1) return;
       const current = imageIndices[id] || 0;
-      imageIndices[id] = (current + delta + imgs.length) % imgs.length;
+      const next = (current + delta + imgs.length) % imgs.length;
+      imageIndices[id] = next;
+      const variants = getVariants(p);
+      if (variants[next]) selectedVariants[id] = variants[next];
       renderProducts();
     }
 
@@ -199,6 +278,9 @@
         const idx = (imageIndices[p.id] || 0) % Math.max(imgs.length, 1);
         const currentImg = imgs[idx] || "";
         const hasMultiple = imgs.length > 1;
+        const variants = getVariants(p);
+        const activeVariant = getActiveVariant(p, idx);
+
         return `
           <div class="card">
             <div class="gallery">
@@ -213,6 +295,11 @@
             </div>
             <div>${p.name}</div>
             <div class="price">${p.price} ${CONFIG.currency}</div>
+            ${variants.length ? `
+              <select onchange="setProductVariant(${p.id}, this.value)">
+                ${variants.map(v => `<option value="${v}" ${v === activeVariant ? "selected" : ""}>${v}</option>`).join("")}
+              </select>
+            ` : ``}
             ${p.soldOut ? `<span class="badge-sold">Sold Out</span>` : ``}
             <button ${p.soldOut ? "disabled" : ""} onclick="addToCart(${p.id})">
               ${p.soldOut ? "نفد المخزون" : "أضف إلى الحقيبة"}
@@ -225,20 +312,30 @@
     function addToCart(id) {
       const p = PRODUCTS.find(x => x.id === id);
       if (!p || p.soldOut) return;
-      cart[id] = (cart[id] || 0) + 1;
+      const imgs = getProductImages(p);
+      const idx = (imageIndices[p.id] || 0) % Math.max(imgs.length, 1);
+      const variant = getActiveVariant(p, idx);
+      const key = `${id}::${variant}`;
+      cart[key] = (cart[key] || 0) + 1;
       renderCart();
     }
 
-    function changeQty(id, delta) {
-      if (!cart[id]) return;
-      cart[id] += delta;
-      if (cart[id] <= 0) delete cart[id];
+    function changeQty(key, delta) {
+      if (!cart[key]) return;
+      cart[key] += delta;
+      if (cart[key] <= 0) delete cart[key];
       renderCart();
+    }
+
+    function parseCartKey(key) {
+      const [idStr, variant = ""] = key.split("::");
+      const p = PRODUCTS.find(x => x.id === Number(idStr));
+      return { p, variant };
     }
 
     function getSubtotal() {
-      return Object.entries(cart).reduce((sum, [id, qty]) => {
-        const p = PRODUCTS.find(x => x.id === Number(id));
+      return Object.entries(cart).reduce((sum, [key, qty]) => {
+        const { p } = parseCartKey(key);
         return sum + (p ? p.price * qty : 0);
       }, 0);
     }
@@ -256,15 +353,17 @@
       if (!entries.length) {
         box.textContent = "الحقيبة فارغة.";
       } else {
-        box.innerHTML = entries.map(([id, qty]) => {
-          const p = PRODUCTS.find(x => x.id === Number(id));
+        box.innerHTML = entries.map(([key, qty]) => {
+          const { p, variant } = parseCartKey(key);
+          if (!p) return "";
+          const label = variant ? `${p.name} — ${variant}` : p.name;
           return `
             <div class="cart-item">
-              <div>${p.name} (${p.price} ${CONFIG.currency})</div>
+              <div>${label} (${p.price} ${CONFIG.currency})</div>
               <div class="qty">
-                <button type="button" onclick="changeQty(${p.id}, -1)">-</button>
+                <button type="button" onclick="changeQty('${key}', -1)">-</button>
                 <span style="margin:0 8px">${qty}</span>
-                <button type="button" onclick="changeQty(${p.id}, 1)">+</button>
+                <button type="button" onclick="changeQty('${key}', 1)">+</button>
               </div>
             </div>
           `;
@@ -303,9 +402,10 @@
       const wilayaName = wIdx !== "" ? WILAYAS[wIdx][0] : "";
       const shipping = getShipping();
       const total = subtotal + shipping;
-      const itemsText = Object.entries(cart).map(([id, qty]) => {
-        const p = PRODUCTS.find(x => x.id === Number(id));
-        return `${qty}x ${p.name}`;
+      const itemsText = Object.entries(cart).map(([key, qty]) => {
+        const { p, variant } = parseCartKey(key);
+        const label = variant ? `${p.name} (${variant})` : p.name;
+        return `${qty}x ${label}`;
       }).join(" | ");
 
       const payload = {
