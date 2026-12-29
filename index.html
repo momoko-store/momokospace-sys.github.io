@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Momoko Space</title>
+  <style>
+    :root {
+      --bg: #fff8fa;
+      --card: #ffffff;
+      --accent: #f3a6be;
+      --accent-dark: #d97a99;
+      --text: #222222;
+      --muted: #666666;
+      --border: #ead7de;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--accent); color: #fff;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+    .hero {
+      background: linear-gradient(135deg, #ffe5ee, #ffffff);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      display: grid;
+      gap: 6px;
+    }
+    .hero-title { margin: 0; font-size: 24px; color: var(--accent-dark); font-weight: 800; }
+    .hero-sub { margin: 0; color: var(--muted); font-size: 15px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .gallery { position: relative; }
+    .gallery img { width: 100%; height: 170px; object-fit: cover; border-radius: 10px; background: #f3f3f3; display: block; }
+    .gallery-controls {
+      position: absolute; inset-inline: 6px; bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .gallery-btn {
+      padding: 3px 8px; font-size: 12px; border-radius: 8px;
+      background: rgba(0, 0, 0, 0.6); color: #fff;
+    }
+    .gallery-counter {
+      font-size: 11px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65); color: #fff;
+    }
+    .price { font-weight: 700; }
+    .badge-sold {
+      display: inline-block; background: #222; color: #fff;
+      font-size: 12px; padding: 3px 8px; border-radius: 999px; width: fit-content;
+    }
+    button {
+      border: 0; border-radius: 10px; padding: 10px 12px; cursor: pointer;
+      background: var(--accent); color: #fff; font-weight: 700;
+    }
+    button:disabled { background: #bdbdbd; cursor: not-allowed; }
+    .box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: grid; gap: 10px;
+    }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #f1e6ea; padding-bottom: 8px; }
+    .qty button { padding: 4px 10px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text);
+    }
+    .card select { padding: 7px 10px; font-size: 13px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .radio-row { display: flex; gap: 16px; align-items: center; }
+    .radio-row label { display: flex; gap: 6px; align-items: center; width: auto; }
+    .summary-line { display: flex; justify-content: space-between; font-size: 15px; }
+    .total { font-weight: 800; font-size: 18px; color: var(--accent-dark); }
+    .msg { padding: 10px; border-radius: 10px; font-size: 14px; display: none; }
+    .ok { background: #e8f7ee; color: #1b6b3a; display: block; }
+    .err { background: #fdecec; color: #9b1c1c; display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="storeName">Momoko Space</div>
+    <div id="headerCart">0 دج</div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 class="hero-title">welcome in momoko space</h1>
+      <p class="hero-sub">بداية التسوق — اختاري قطعك المفضلة وأضيفيها إلى الحقيبة</p>
+    </section>
+
+    <section class="grid" id="productsGrid"></section>
+
+    <section class="box">
+      <h3 style="margin:0">الحقيبة</h3>
+      <div id="cartItems">الحقيبة فارغة.</div>
+    </section>
+
+    <form class="box" id="orderForm">
+      <h3 style="margin:0">معلومات الزبون والتوصيل</h3>
+      <div class="row-2">
+        <input required name="name" placeholder="الاسم واللقب" />
+        <input required name="phone" placeholder="رقم الهاتف" />
+      </div>
+      <div class="row-2">
+        <select required id="wilayaSelect" name="wilaya"></select>
+        <input required name="commune" placeholder="البلدية" />
+      </div>
+      <input required name="address" placeholder="العنوان الكامل" />
+      <div class="radio-row">
+        <label><input type="radio" name="deliveryType" value="home" checked /> للمنزل</label>
+        <label><input type="radio" name="deliveryType" value="desk" /> لمكتب التوصيل</label>
+      </div>
+      <textarea name="notes" rows="2" placeholder="ملاحظاتك..."></textarea>
+
+      <div class="summary-line"><span>سعر المنتجات</span><span id="subtotalText">0 دج</span></div>
+      <div class="summary-line"><span>سعر التوصيل</span><span id="shippingText">0 دج</span></div>
+      <div class="summary-line total"><span>التكلفة الإجمالية</span><span id="totalText">0 دج</span></div>
+
+      <button type="submit" id="submitBtn">أطلب الآن</button>
+      <div id="statusMsg" class="msg"></div>
+    </form>
+  </main>
+
+  <script>
+    // ========= عدّلي هنا فقط =========
+    const CONFIG = {
+      storeName: "Momoko Space",
+      currency: "دج",
+      sheetWebhookUrl: "",
+      telegramBotToken: "123456789:ABC...",
+      telegramChatId: "7145108502"
+    };
+
+    // مدمج حسب النوع والسعر فقط + دعم اختيار الموديل
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "سلاسل هالو كيتي",
+        price: 250,
+        variants: [
+          "موديل 1", "موديل 2", "موديل 3", "موديل 4", "موديل 5",
+          "موديل 6", "موديل 7", "موديل 8", "موديل 9", "موديل 10", "موديل 11"
+        ],
+        images: [
+          "snsla.hellokitty.jpg",
+          "snsla.hello.kitty.jpg",
+          "snsla.hllo.kitty.jpg",
+          "sanla.helo.kitty.jpg",
+          "sensla.hello.kitty.jpg",
+          "snslia.hellow.kity.jpg",
+          "sensila.helio.kity.jpg",
+          "snisla.holo.kityy.jpg",
+          "sensla.heloow.kity.jpg",
+          "sensala.hello.kitty.jpg",
+          "sensla.holo.kity.jpg"
+        ],
+        soldOut: false
+      },
+      {
+        id: 2,
+        name: "سلاسل ملونة",
+        price: 250,
+        variants: ["لون 1", "لون 2", "لون 3", "لون 4", "لون 5"],
+        images: [
+          "colornckless1.jpg",
+          "clorneckles2.jpg",
+          "colorneckless3.jpg",
+          "colorneckelss4.jpg",
+          "colorneckless5.jpg"
+        ],
+        soldOut: false
+      },
+      { id: 3, name: "سنسلة 1", price: 600, images: ["nickles1.jpg"], soldOut: false },
+      { id: 4, name: "سنسلة 2", price: 600, images: ["neckles2.jpg"], soldOut: false },
+      { id: 5, name: "سنسلة 3", price: 600, images: ["neckles3.jpg"], soldOut: false },
+      { id: 6, name: "سنسلة 4", price: 500, images: ["neckless4sheep.jpg"], soldOut: false },
+      { id: 7, name: "إكسسوار شعر 1", price: 300, images: ["hairthing1.jpg"], soldOut: false },
+      { id: 8, name: "كراي", price: 300, images: ["cry.jpg"], soldOut: false },
+      { id: 9, name: "حقيبة", price: 150, images: ["bag.jpg"], soldOut: false },
+      { id: 10, name: "قط شعر أبيض", price: 200, images: ["whitehaircat.jpg"], soldOut: false },
+      { id: 11, name: "قط شعر", price: 15, images: ["haircat.jpg"], soldOut: false },
+      { id: 12, name: "قط", price: 700, images: ["cat.jpg"], soldOut: false },
+      { id: 13, name: "سنسلة فواكه", price: 250, images: ["fruitneckles.jpg"], soldOut: false },
+      { id: 14, name: "ماي ليتل بوني", price: 300, images: ["mylitrlpony.jpg"], soldOut: false }
+    ];
+
+    // [الولاية, سعر المنزل, سعر المكتب]
+    const WILAYAS = [
+      ["16 - الجزائر (Alger)", 500, 350],
+      ["09 - البليدة (Blida)", 650, 450],
+      ["35 - بومرداس (Boumerdès)", 650, 450],
+      ["42 - تيبازة (Tipaza)", 650, 500],
+      ["10 - البويرة (Bouira)", 700, 450],
+      ["26 - المدية (Médéa)", 800, 500],
+      ["31 - وهران (Oran)", 800, 500],
+      ["19 - سطيف (Sétif)", 800, 450],
+      ["06 - بجاية (Béjaïa)", 800, 500],
+      ["15 - تيزي وزو (TiziOuzou)", 750, 450],
+      ["25 - قسنطينة (Constantine)", 800, 450],
+      ["23 - عنابة (Annaba)", 800, 550],
+      ["27 - مستغانم (Mostaganem)", 800, 550],
+      ["02 - الشلف (Chlef)", 750, 450],
+      ["34 - برج بوعريريج (BordjBouArreridj)", 800, 500],
+      ["44 - عين الدفلى (AïnDefla)", 750, 450],
+      ["48 - غليزان (Relizane)", 800, 450],
+      ["05 - باتنة (Batna)", 800, 550],
+      ["13 - تلمسان (Tlemcen)", 850, 500],
+      ["21 - سكيكدة (Skikda)", 850, 500],
+      ["14 - تيارت (Tiaret)", 900, 500]
+    ];
+    // =================================
+
+    const cart = {}; // key: `${id}::${variant}` -> qty
+    const imageIndices = {};
+    const selectedVariants = {};
+    document.getElementById("storeName").textContent = CONFIG.storeName;
+
+    const wilayaSelect = document.getElementById("wilayaSelect");
+    wilayaSelect.innerHTML =
+      `<option value="">اختر ولايتك</option>` +
+      WILAYAS.map((w, i) => `<option value="${i}">${w[0]}</option>`).join("");
+
+    function getProductImages(p) {
+      if (Array.isArray(p.images) && p.images.length) return p.images;
+      return p.image ? [p.image] : [];
+    }
+
+    function getVariants(p) {
+      if (Array.isArray(p.variants) && p.variants.length) return p.variants;
+      return [];
+    }
+
+    function getActiveVariant(p, idx) {
+      const variants = getVariants(p);
+      if (!variants.length) return "";
+      if (selectedVariants[p.id]) return selectedVariants[p.id];
+      return variants[idx] || variants[0];
+    }
+
+    function setProductVariant(id, variant) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      selectedVariants[id] = variant;
+      const variants = getVariants(p);
+      const vIdx = variants.indexOf(variant);
+      const imgs = getProductImages(p);
+      if (vIdx >= 0 && vIdx < imgs.length) {
+        imageIndices[id] = vIdx;
+        renderProducts();
+      }
+    }
+
+    function changeProductImage(id, delta) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const imgs = getProductImages(p);
+      if (imgs.length <= 1) return;
+      const current = imageIndices[id] || 0;
+      const next = (current + delta + imgs.length) % imgs.length;
+      imageIndices[id] = next;
+      const variants = getVariants(p);
+      if (variants[next]) selectedVariants[id] = variants[next];
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = PRODUCTS.map(p => {
+        const imgs = getProductImages(p);
+        const idx = (imageIndices[p.id] || 0) % Math.max(imgs.length, 1);
+        const currentImg = imgs[idx] || "";
+        const hasMultiple = imgs.length > 1;
+        const variants = getVariants(p);
+        const activeVariant = getActiveVariant(p, idx);
+
+        return `
+          <div class="card">
+            <div class="gallery">
+              <img src="${currentImg}" alt="${p.name}" onerror="this.style.background='#eee'" />
+              ${hasMultiple ? `
+                <div class="gallery-controls">
+                  <button type="button" class="gallery-btn" onclick="changeProductImage(${p.id}, -1)">‹</button>
+                  <span class="gallery-counter">${idx + 1} / ${imgs.length}</span>
+                  <button type="button" class="gallery-btn" onclick="changeProductImage(${p.id}, 1)">›</button>
+                </div>
+              ` : ``}
+            </div>
+            <div>${p.name}</div>
+            <div class="price">${p.price} ${CONFIG.currency}</div>
+            ${variants.length ? `
+              <select onchange="setProductVariant(${p.id}, this.value)">
+                ${variants.map(v => `<option value="${v}" ${v === activeVariant ? "selected" : ""}>${v}</option>`).join("")}
+              </select>
+            ` : ``}
+            ${p.soldOut ? `<span class="badge-sold">Sold Out</span>` : ``}
+            <button ${p.soldOut ? "disabled" : ""} onclick="addToCart(${p.id})">
+              ${p.soldOut ? "نفد المخزون" : "أضف إلى الحقيبة"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToCart(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p || p.soldOut) return;
+      const imgs = getProductImages(p);
+      const idx = (imageIndices[p.id] || 0) % Math.max(imgs.length, 1);
+      const variant = getActiveVariant(p, idx);
+      const key = `${id}::${variant}`;
+      cart[key] = (cart[key] || 0) + 1;
+      renderCart();
+    }
+
+    function changeQty(key, delta) {
+      if (!cart[key]) return;
+      cart[key] += delta;
+      if (cart[key] <= 0) delete cart[key];
+      renderCart();
+    }
+
+    function parseCartKey(key) {
+      const [idStr, variant = ""] = key.split("::");
+      const p = PRODUCTS.find(x => x.id === Number(idStr));
+      return { p, variant };
+    }
+
+    function getSubtotal() {
+      return Object.entries(cart).reduce((sum, [key, qty]) => {
+        const { p } = parseCartKey(key);
+        return sum + (p ? p.price * qty : 0);
+      }, 0);
+    }
+
+    function getShipping() {
+      const idx = wilayaSelect.value;
+      if (idx === "" || getSubtotal() === 0) return 0;
+      const type = document.querySelector('input[name="deliveryType"]:checked').value;
+      return type === "desk" ? WILAYAS[idx][2] : WILAYAS[idx][1];
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      const entries = Object.entries(cart);
+      if (!entries.length) {
+        box.textContent = "الحقيبة فارغة.";
+      } else {
+        box.innerHTML = entries.map(([key, qty]) => {
+          const { p, variant } = parseCartKey(key);
+          if (!p) return "";
+          const label = variant ? `${p.name} — ${variant}` : p.name;
+          return `
+            <div class="cart-item">
+              <div>${label} (${p.price} ${CONFIG.currency})</div>
+              <div class="qty">
+                <button type="button" onclick="changeQty('${key}', -1)">-</button>
+                <span style="margin:0 8px">${qty}</span>
+                <button type="button" onclick="changeQty('${key}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const sub = getSubtotal();
+      const ship = getShipping();
+      const total = sub + ship;
+      document.getElementById("headerCart").textContent = `${sub} ${CONFIG.currency}`;
+      document.getElementById("subtotalText").textContent = `${sub} ${CONFIG.currency}`;
+      document.getElementById("shippingText").textContent = `${ship} ${CONFIG.currency}`;
+      document.getElementById("totalText").textContent = `${total} ${CONFIG.currency}`;
+    }
+
+    wilayaSelect.addEventListener("change", updateTotals);
+    document.querySelectorAll('input[name="deliveryType"]').forEach(r => r.addEventListener("change", updateTotals));
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("statusMsg");
+      statusEl.className = "msg";
+
+      const subtotal = getSubtotal();
+      if (subtotal === 0) {
+        statusEl.textContent = "أضيفي منتجاً واحداً على الأقل قبل الطلب.";
+        statusEl.classList.add("err");
+        return;
+      }
+
+      const fd = new FormData(e.target);
+      const wIdx = wilayaSelect.value;
+      const wilayaName = wIdx !== "" ? WILAYAS[wIdx][0] : "";
+      const shipping = getShipping();
+      const total = subtotal + shipping;
+      const itemsText = Object.entries(cart).map(([key, qty]) => {
+        const { p, variant } = parseCartKey(key);
+        const label = variant ? `${p.name} (${variant})` : p.name;
+        return `${qty}x ${label}`;
+      }).join(" | ");
+
+      const payload = {
+        name: fd.get("name"),
+        phone: fd.get("phone"),
+        wilaya: wilayaName,
+        commune: fd.get("commune"),
+        address: fd.get("address"),
+        deliveryType: fd.get("deliveryType") === "desk" ? "مكتب التوصيل" : "للمنزل",
+        notes: fd.get("notes") || "",
+        items: itemsText,
+        subtotal,
+        shipping,
+        total
+      };
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+
+      try {
+        if (CONFIG.sheetWebhookUrl) {
+          await fetch(CONFIG.sheetWebhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+        if (CONFIG.telegramBotToken && CONFIG.telegramChatId) {
+          const text =
+            `طلب جديد:\n` +
+            `الاسم: ${payload.name}\nالهاتف: ${payload.phone}\n` +
+            `الولاية: ${payload.wilaya} - ${payload.commune}\nالعنوان: ${payload.address}\n` +
+            `التوصيل: ${payload.deliveryType}\nالمنتجات: ${payload.items}\n` +
+            `الإجمالي: ${payload.total} ${CONFIG.currency}`;
+          await fetch(`https://api.telegram.org/bot${CONFIG.telegramBotToken}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: CONFIG.telegramChatId, text })
+          });
+        }
+        statusEl.textContent = "تم تسجيل طلبك، سنتصل بك للتأكيد.";
+        statusEl.classList.add("ok");
+        e.target.reset();
+        Object.keys(cart).forEach(k => delete cart[k]);
+        renderCart();
+      } catch (err) {
+        statusEl.textContent = "تعذر إرسال الطلب حالياً، جرّبي مرة أخرى.";
+        statusEl.classList.add("err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
