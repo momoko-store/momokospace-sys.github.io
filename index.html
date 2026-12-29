@@ -81,11 +81,12 @@ const CONFIG={
 const list=(n,word)=>Array.from({length:n},(_,i)=>`${word} ${i+1}`);
 const one=(id,cat,name,price,img)=>({id,cat,name,price,images:[img]});
 const PRODUCTS=[
- {id:1,cat:"سناسل",name:"phone charms",price:250,variants:list(16,"موديل"),images:["snsla.hellokitty.jpg","snsla.hello.kitty.jpg","snsla.hllo.kitty.jpg","sanla.helo.kitty.jpg","sensla.hello.kitty.jpg","snslia.hellow.kity.jpg","sensila.helio.kity.jpg","snisla.holo.kityy.jpg","sensla.heloow.kity.jpg","sensala.hello.kitty.jpg","sensla.holo.kity.jpg","colornckless1.jpg","clorneckles2.jpg","colorneckless3.jpg","colorneckelss4.jpg","colorneckless5.jpg"]},
+ {id:1,cat:"سناسل",name:"Hello Kitty key chains",price:250,variants:list(11,"موديل"),images:["snsla.hellokitty.jpg","snsla.hello.kitty.jpg","snsla.hllo.kitty.jpg","sanla.helo.kitty.jpg","sensla.hello.kitty.jpg","snslia.hellow.kity.jpg","sensila.helio.kity.jpg","snisla.holo.kityy.jpg","sensla.heloow.kity.jpg","sensala.hello.kitty.jpg","sensla.holo.kity.jpg"]},
+ {id:2,cat:"سناسل",name:"phone charms",price:250,variants:list(5,"لون"),images:["colornckless1.jpg","clorneckles2.jpg","colorneckless3.jpg","colorneckelss4.jpg","colorneckless5.jpg"]},
  {id:3,cat:"سناسل",name:"necklaces",prices:[600,600,600,500],variants:list(4,"سنسلة"),images:["nickles1.jpg","neckles2.jpg","neckles3.jpg","neckless4sheep.jpg"]},
  {id:13,cat:"سناسل",name:"apple phone charms",price:250,variants:list(4,"موديل"),images:list(4,"fruitneckless").map(x=>x.replace(" ","")+".jpg")},
- {id:7,cat:"إكسسوارات",name:"hair accessory",prices:[300,200],variants:["إكسسوار شعر","قط شعر أبيض"],images:["hairthing1.jpg","whitehaircat.jpg"]},
- one(11,"إكسسوارات","قط شعر",15,"haircat.jpg"),
+ {id:7,cat:"دبابيس الشعر",name:"hair accessory",prices:[300,200],variants:["إكسسوار شعر","قط شعر أبيض"],images:["hairthing1.jpg","whitehaircat.jpg"]},
+ one(11,"إكسسوارات"," دبابيس الشعر",15,"haircat.jpg"),
  {id:9,cat:"متنوعات",name:"phone charms",price:150,variants:list(8,"موديل"),images:list(8,"bag").map(x=>x.replace(" ","")+".jpg")},
  one(8,"متنوعات","keychains",300,"cry.jpg"),
  one(12,"متنوعات","bag charms plushie",700,"cat.jpg"),
