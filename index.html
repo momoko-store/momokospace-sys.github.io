@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);padding-bottom:90px}
 [hidden]{display:none!important}
 .wrap{max-width:760px;margin:auto;padding:20px}
 #welcome{position:fixed;inset:0;z-index:20;background:radial-gradient(circle,var(--soft) 2px,transparent 3px) 0 0/28px 28px var(--bg);display:grid;place-content:center;text-align:center;padding:24px}
-#welcome h1{font-size:44px;color:var(--pink);margin:0;line-height:1.2}
+#welcome h1{font-size:clamp(28px,8vw,44px);color:var(--pink);margin:0;line-height:1.2}
 header{text-align:center;font-size:24px;font-weight:800;color:var(--pink);padding:12px}
 button{border:0;border-radius:999px;padding:9px 14px;background:var(--pink);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
 button:disabled{opacity:.5}
@@ -73,8 +73,8 @@ nav button.on{background:var(--pink);color:#fff}
 <nav id="nav"></nav>
 
 <script>
-// ===== عدّلي هنا =====
-const CONFIG={sheetWebhookUrl:"",telegramBotToken:"9193057299:AAEqP80GOnIvOH6sfnwdoWcyaGE11_FWw6A",telegramChatId:"7145108502"};
+// ===== إعدادات الإرسال =====
+const CONFIG={formEmail:"Pocologallij@gmail.com",sheetWebhookUrl:""};
 const list=(n,word)=>Array.from({length:n},(_,i)=>`${word} ${i+1}`);
 const one=(id,cat,name,price,img)=>({id,cat,name,price,images:[img]});
 const PRODUCTS=[
@@ -90,8 +90,7 @@ const PRODUCTS=[
  one(12,"متنوعات","قط",700,"cat.jpg"),
  {id:14,cat:"متنوعات",name:"ماي ليتل بوني",price:300,variants:list(2,"موديل"),images:list(2,"mylitlpony").map(x=>x.replace(" ","")+".jpg")}
 ];
-// لإيقاف منتج: أضيفي soldOut:true
-const WILAYAS=[["16 - الجزائر",500,350],["09 - البليدة",650,450],["35 - بومرداس",650,450],["42 - تيبازة",650,500],["10 - البويرة",700,450],["26 - المدية",800,500],["31 - وهران",800,500],["19 - سطيف",800,450],["06 - بجاية",800,500],["15 - تيزي وزو",750,450],["25 - قسنطينة",800,450],["23 - عنابة",800,550],["27 - مستغانم",800,550],["02 - الشلف",750,450],["34 - برج بوعريريج",800,500],["44 - عين الدفلى",750,450],["48 - غليزان",800,450],["05 - باتنة",800,550],["13 - تلمسان",850,500],["21 - سكيكدة",850,500],["14 - تيارت",900,500]];
+const WILAYAS=[["16 - الجزائر",500,350],["09 - البليدة",650,450],["35 - بومرداس",650,450],["42 - تيبازة",650,500],["10 - البويرة",700,450],["26 - المدية",800,500],["31 - وهران",800,500],["19 - سطيف",800,450],["06 - بجاية",800,500],["15 - تيزي وزو",750,450],["25 - قسنطينة",800,450],["23 - عنابة",800,550],["27 - مستغانم",800,550],["02 - الشلف",750,450],["34 - برج بوعريريج",800,500],["44 - عين الدفلى",750,450],["48 - غليزان",800,550],["05 - باتنة",800,550],["13 - تلمسان",850,500],["21 - سكيكدة",850,500],["14 - تيارت",900,500]];
 // =====================
 const $=id=>document.getElementById(id), cart={}, sel={};
 let cat="الكل", page="shop";
@@ -108,7 +107,6 @@ function setCat(c){cat=c;render()}
 function add(id){const k=id+":"+(sel[id]||0);cart[k]=(cart[k]||0)+1;$("status").textContent="";render();
  const t=$("toast");t.textContent="أضيفت للحقيبة 🎀";t.hidden=false;clearTimeout(t.timer);t.timer=setTimeout(()=>t.hidden=true,1500)}
 function remove(k){delete cart[k];render()}
-// إذا ما انفتحت الصورة نجرّب امتدادات ثانية
 function fix(img){const ext=["jpeg","png","JPG"],n=+(img.dataset.n||0);if(n<ext.length){img.dataset.n=n+1;img.src=img.getAttribute("src").replace(/\.\w+$/,"."+ext[n])}else{img.onerror=null;img.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><text x="50" y="62" font-size="36" text-anchor="middle">🎀</text></svg>')}}
 function qty(k,d){cart[k]+=d;if(cart[k]<1)delete cart[k];render()}
 
@@ -136,12 +134,27 @@ $("form").onsubmit=async ev=>{
  $("send").disabled=true;st.textContent="جارٍ الإرسال...";
  try{
   if(CONFIG.sheetWebhookUrl) await fetch(CONFIG.sheetWebhookUrl,{method:"POST",mode:"no-cors",body:JSON.stringify(order)});
-  const text=`طلب جديد:\nالاسم: ${order.name}\nالهاتف: ${order.phone}\nالولاية: ${order.wilaya} - ${order.commune}\nالعنوان: ${order.address}\nالتوصيل: ${order.deliveryType}\nالمنتجات: ${order.items}\nملاحظات: ${order.notes}\nالإجمالي: ${da(order.total)}`;
-  if(!CONFIG.sheetWebhookUrl){const res=await fetch(`https://api.telegram.org/bot${CONFIG.telegramBotToken}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:CONFIG.telegramChatId,text})});
-  if(!res.ok) throw new Error();}
+  const res=await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.formEmail)}`,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Accept":"application/json"},
+   body:JSON.stringify({
+    _subject:"طلب جديد - Momoko Space",
+    الاسم:order.name,
+    الهاتف:order.phone,
+    الولاية:order.wilaya,
+    البلدية:order.commune,
+    العنوان:order.address,
+    التوصيل:order.deliveryType,
+    المنتجات:order.items,
+    الملاحظات:order.notes||"-",
+    الإجمالي:da(order.total)
+   })
+  });
+  const data=await res.json();
+  if(!res.ok || !data.success) throw new Error(data.message||`HTTP ${res.status}`);
   ev.target.reset();for(const k in cart) delete cart[k];render();
   st.textContent="تم تسجيل طلبك، سنتصل بك للتأكيد.";
- }catch(e){st.textContent="تعذر إرسال الطلب، جرّبي مرة أخرى."}
+ }catch(e){st.textContent="تعذر إرسال الطلب: "+(e.message||e);}
  $("send").disabled=false;
 };
 render();
