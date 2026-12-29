@@ -11,7 +11,7 @@
 *{box-sizing:border-box;font-family:"Baloo Bhaijaan 2",system-ui,sans-serif}
 body{margin:0;background:var(--bg);color:var(--ink);padding-bottom:90px}
 [hidden]{display:none!important}
-.wrap{max-width:760px;margin:auto;padding:14px}
+.wrap{max-width:760px;margin:auto;padding:20px}
 #welcome{position:fixed;inset:0;z-index:20;background:radial-gradient(circle,var(--soft) 2px,transparent 3px) 0 0/28px 28px var(--bg);display:grid;place-content:center;text-align:center;padding:24px}
 #welcome h1{font-size:44px;color:var(--pink);margin:0;line-height:1.2}
 header{text-align:center;font-size:24px;font-weight:800;color:var(--pink);padding:12px}
@@ -20,13 +20,17 @@ button:disabled{opacity:.5}
 .chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
 .chips button{white-space:nowrap;background:var(--soft);color:var(--ink)}
 .chips button.on{background:var(--pink);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px}
+.card{gap:14px!important;padding:16px!important;font-size:18px}.box{gap:18px!important;padding:18px!important}
+.item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}.item>img{width:88px;height:88px;flex:none;object-fit:cover;border-radius:14px;background:var(--soft)}.item>div{flex:1;display:grid;gap:8px}
+.del{background:none;color:var(--pink);padding:0}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:15;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;white-space:nowrap}
 .card,.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .pic{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--soft)}
 .pic img{width:100%;height:100%;object-fit:cover}
 .pic button{position:absolute;top:40%;padding:2px 11px;opacity:.9}
-.thumbs{display:flex;gap:5px;overflow-x:auto}
-.thumbs img{width:34px;height:34px;flex:none;object-fit:cover;border-radius:8px;border:2px solid transparent;background:var(--soft);cursor:pointer}
+.thumbs{display:flex;gap:10px;overflow-x:auto}
+.thumbs img{width:56px;height:56px;flex:none;object-fit:cover;border-radius:8px;border:2px solid transparent;background:var(--soft);cursor:pointer}
 .thumbs img.on{border-color:var(--pink)}
 .price{font-weight:800;color:var(--pink);margin-top:auto}
 input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px}
@@ -47,7 +51,7 @@ nav button.on{background:var(--pink);color:#fff}
 <header>🎀 Momoko Space</header>
 <main class="wrap">
   <section id="shop"><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
-  <section id="bag" hidden><div class="box"><div id="items"></div><button onclick="show('order')">أكملي الطلب</button></div></section>
+  <section id="bag" hidden><div class="box"><h2 style="margin:0">حقيبتك</h2><div id="items"></div></div></section>
   <section id="order" hidden>
     <form class="box" id="form">
       <input required name="name" placeholder="الاسم واللقب">
@@ -65,6 +69,7 @@ nav button.on{background:var(--pink);color:#fff}
     <p id="status"></p>
   </section>
 </main>
+<div id="toast" hidden></div>
 <nav id="nav"></nav>
 
 <script>
@@ -76,14 +81,14 @@ const PRODUCTS=[
  {id:1,cat:"سناسل",name:"سلاسل هالو كيتي",price:250,variants:list(11,"موديل"),images:["snsla.hellokitty.jpg","snsla.hello.kitty.jpg","snsla.hllo.kitty.jpg","sanla.helo.kitty.jpg","sensla.hello.kitty.jpg","snslia.hellow.kity.jpg","sensila.helio.kity.jpg","snisla.holo.kityy.jpg","sensla.heloow.kity.jpg","sensala.hello.kitty.jpg","sensla.holo.kity.jpg"]},
  {id:2,cat:"سناسل",name:"سلاسل ملونة",price:250,variants:list(5,"لون"),images:["colornckless1.jpg","clorneckles2.jpg","colorneckless3.jpg","colorneckelss4.jpg","colorneckless5.jpg"]},
  {id:3,cat:"سناسل",name:"سناسل مميزة",prices:[600,600,600,500],variants:list(4,"سنسلة"),images:["nickles1.jpg","neckles2.jpg","neckles3.jpg","neckless4sheep.jpg"]},
- one(13,"سناسل","سنسلة فواكه",250,"fruitneckles.jpg"),
+ {id:13,cat:"سناسل",name:"سلاسل فواكه",price:250,variants:list(4,"موديل"),images:list(4,"fruitneckless").map(x=>x.replace(" ","")+".jpg")},
  one(7,"إكسسوارات","إكسسوار شعر",300,"hairthing1.jpg"),
  one(10,"إكسسوارات","قط شعر أبيض",200,"whitehaircat.jpg"),
  one(11,"إكسسوارات","قط شعر",15,"haircat.jpg"),
- one(9,"متنوعات","حقيبة",150,"bag.jpg"),
+ {id:9,cat:"متنوعات",name:"حقائب",price:150,variants:list(8,"موديل"),images:list(8,"bag").map(x=>x.replace(" ","")+".jpg")},
  one(8,"متنوعات","كراي",300,"cry.jpg"),
  one(12,"متنوعات","قط",700,"cat.jpg"),
- one(14,"متنوعات","ماي ليتل بوني",300,"mylitrlpony.jpg")
+ {id:14,cat:"متنوعات",name:"ماي ليتل بوني",price:300,variants:list(2,"موديل"),images:list(2,"mylitlpony").map(x=>x.replace(" ","")+".jpg")}
 ];
 // لإيقاف منتج: أضيفي soldOut:true
 const WILAYAS=[["16 - الجزائر",500,350],["09 - البليدة",650,450],["35 - بومرداس",650,450],["42 - تيبازة",650,500],["10 - البويرة",700,450],["26 - المدية",800,500],["31 - وهران",800,500],["19 - سطيف",800,450],["06 - بجاية",800,500],["15 - تيزي وزو",750,450],["25 - قسنطينة",800,450],["23 - عنابة",800,550],["27 - مستغانم",800,550],["02 - الشلف",750,450],["34 - برج بوعريريج",800,500],["44 - عين الدفلى",750,450],["48 - غليزان",800,450],["05 - باتنة",800,550],["13 - تلمسان",850,500],["21 - سكيكدة",850,500],["14 - تيارت",900,500]];
@@ -100,17 +105,21 @@ const shipping=()=>{const w=WILAYAS[$("wilaya").value];return $("wilaya").value&
 function show(id){page=id;["shop","bag","order"].forEach(s=>$(s).hidden=s!==id);render();scrollTo(0,0)}
 function pick(id,i){const n=PRODUCTS.find(p=>p.id===id).images.length;sel[id]=(i+n)%n;render()}
 function setCat(c){cat=c;render()}
-function add(id){const k=id+":"+(sel[id]||0);cart[k]=(cart[k]||0)+1;$("status").textContent="";render()}
+function add(id){const k=id+":"+(sel[id]||0);cart[k]=(cart[k]||0)+1;$("status").textContent="";render();
+ const t=$("toast");t.textContent="أضيفت للحقيبة 🎀";t.hidden=false;clearTimeout(t.timer);t.timer=setTimeout(()=>t.hidden=true,1500)}
+function remove(k){delete cart[k];render()}
+// إذا ما انفتحت الصورة نجرّب امتدادات ثانية
+function fix(img){const ext=["jpeg","png","JPG"],n=+(img.dataset.n||0);if(n<ext.length){img.dataset.n=n+1;img.src=img.getAttribute("src").replace(/\.\w+$/,"."+ext[n])}else{img.onerror=null;img.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><text x="50" y="62" font-size="36" text-anchor="middle">🎀</text></svg>')}}
 function qty(k,d){cart[k]+=d;if(cart[k]<1)delete cart[k];render()}
 
 function render(){
  $("chips").innerHTML=["الكل","سناسل","إكسسوارات","متنوعات"].map(c=>`<button class="${c===cat?"on":""}" onclick="setCat('${c}')">${c}</button>`).join("");
  $("grid").innerHTML=PRODUCTS.filter(p=>cat==="الكل"||p.cat===cat).map(p=>{const i=sel[p.id]||0,many=p.images.length>1;
-  return `<div class="card"><div class="pic"><img src="${p.images[i]}" alt="${p.name}">${many?`<button style="right:6px" onclick="pick(${p.id},${i-1})">›</button><button style="left:6px" onclick="pick(${p.id},${i+1})">‹</button>`:""}</div>
-  ${many?`<div class="thumbs">${p.images.map((s,j)=>`<img src="${s}" alt="${j+1}" class="${j===i?"on":""}" onclick="pick(${p.id},${j})">`).join("")}</div>`:""}
+  return `<div class="card"><div class="pic"><img src="${p.images[i]}" alt="${p.name}" onerror="fix(this)">${many?`<button style="right:6px" onclick="pick(${p.id},${i-1})">›</button><button style="left:6px" onclick="pick(${p.id},${i+1})">‹</button>`:""}</div>
+  ${many?`<div class="thumbs">${p.images.map((s,j)=>`<img src="${s}" onerror="fix(this)" alt="${j+1}" class="${j===i?"on":""}" onclick="pick(${p.id},${j})">`).join("")}</div>`:""}
   <b>${p.name}</b>${p.variants?`<select onchange="pick(${p.id},+this.value)">${p.variants.map((v,j)=>`<option value="${j}" ${j===i?"selected":""}>${v}</option>`).join("")}</select>`:""}
   <span class="price">${da(priceOf(p,i))}</span><button ${p.soldOut?"disabled":""} onclick="add(${p.id})">${p.soldOut?"نفد المخزون":"أضيفي للحقيبة"}</button></div>`}).join("");
- $("items").innerHTML=entries().map(e=>`<div class="line"><span>${label(e.p,e.i)}<br>${da(priceOf(e.p,e.i))}</span><span><button onclick="qty('${e.k}',-1)">−</button> ${e.q} <button onclick="qty('${e.k}',1)">+</button></span></div>`).join("")||"<p>الحقيبة فارغة، اختاري قطعة من المتجر.</p>";
+ $("items").innerHTML=entries().length?entries().map(e=>`<div class="item"><img src="${e.p.images[e.i]||e.p.images[0]}" onerror="fix(this)" alt=""><div><b>${label(e.p,e.i)}</b><span>${da(priceOf(e.p,e.i))} للقطعة</span><div class="line"><span><button onclick="qty('${e.k}',-1)">−</button> ${e.q} <button onclick="qty('${e.k}',1)">+</button></span><button class="del" onclick="remove('${e.k}')">حذف</button></div><span class="price">المجموع: ${da(priceOf(e.p,e.i)*e.q)}</span></div></div>`).join("")+`<div class="line price"><span>مجموع المنتجات</span><span>${da(subtotal())}</span></div><p>سعر التوصيل يظهر بعد اختيار الولاية.</p><button onclick="show('order')">أكملي الطلب</button>`:`<p>الحقيبة فارغة.</p><button onclick="show('shop')">تصفّحي المتجر</button>`;
  const count=entries().reduce((s,e)=>s+e.q,0);
  $("nav").innerHTML=[["shop","المتجر"],["bag",`الحقيبة (${count})`],["order","الطلب"]].map(([id,t])=>`<button class="${id===page?"on":""}" onclick="show('${id}')">${t}</button>`).join("");
  $("sub").textContent=da(subtotal());$("ship").textContent=da(shipping());$("total").textContent=da(subtotal()+shipping());
