@@ -64,7 +64,7 @@ nav button.on{background:var(--pink);color:#fff}
       <div class="line"><span>المنتجات</span><span id="sub"></span></div>
       <div class="line"><span>التوصيل</span><span id="ship"></span></div>
       <div class="line price"><span>الإجمالي</span><span id="total"></span></div>
-      <button id="send">أطلبي الآن</button>
+      <button id="send">إرسال الطلب عبر البريد</button>
     </form>
     <p id="status"></p>
   </section>
@@ -73,8 +73,8 @@ nav button.on{background:var(--pink);color:#fff}
 <nav id="nav"></nav>
 
 <script>
-// ===== إعدادات الإرسال =====
-const CONFIG={formEmail:"Pocologallij@gmail.com",sheetWebhookUrl:""};
+// ===== إعدادات الإرسال (إيميل فقط) =====
+const CONFIG={email:"Pocologallij@gmail.com",formEndpoint:"",sheetWebhookUrl:""};
 const list=(n,word)=>Array.from({length:n},(_,i)=>`${word} ${i+1}`);
 const one=(id,cat,name,price,img)=>({id,cat,name,price,images:[img]});
 const PRODUCTS=[
@@ -131,30 +131,32 @@ $("form").onsubmit=async ev=>{
  if(!subtotal()){st.textContent="أضيفي منتجاً واحداً على الأقل قبل الطلب.";return}
  const f=Object.fromEntries(new FormData(ev.target));
  const order={...f,wilaya:WILAYAS[$("wilaya").value][0],deliveryType:$("delivery").selectedOptions[0].text,items:entries().map(e=>`${e.q}x ${label(e.p,e.i)}`).join(" | "),subtotal:subtotal(),shipping:shipping(),total:subtotal()+shipping()};
+ const text=`طلب جديد - Momoko Space\nالاسم: ${order.name}\nالهاتف: ${order.phone}\nالولاية: ${order.wilaya} - ${order.commune}\nالعنوان: ${order.address}\nالتوصيل: ${order.deliveryType}\nالمنتجات: ${order.items}\nملاحظات: ${order.notes||"-"}\nالإجمالي: ${da(order.total)}`;
  $("send").disabled=true;st.textContent="جارٍ الإرسال...";
  try{
   if(CONFIG.sheetWebhookUrl) await fetch(CONFIG.sheetWebhookUrl,{method:"POST",mode:"no-cors",body:JSON.stringify(order)});
-  const res=await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.formEmail)}`,{
-   method:"POST",
-   headers:{"Content-Type":"application/json","Accept":"application/json"},
-   body:JSON.stringify({
-    _subject:"طلب جديد - Momoko Space",
-    الاسم:order.name,
-    الهاتف:order.phone,
-    الولاية:order.wilaya,
-    البلدية:order.commune,
-    العنوان:order.address,
-    التوصيل:order.deliveryType,
-    المنتجات:order.items,
-    الملاحظات:order.notes||"-",
-    الإجمالي:da(order.total)
-   })
-  });
-  const data=await res.json();
-  if(!res.ok || !data.success) throw new Error(data.message||`HTTP ${res.status}`);
-  ev.target.reset();for(const k in cart) delete cart[k];render();
-  st.textContent="تم تسجيل طلبك، سنتصل بك للتأكيد.";
- }catch(e){st.textContent="تعذر إرسال الطلب: "+(e.message||e);}
+  if(CONFIG.formEndpoint){
+   const res=await fetch(CONFIG.formEndpoint,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({subject:"طلب جديد - Momoko Space",order:text,...order})
+   });
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok || data.success===false) throw new Error(data.message||`HTTP ${res.status}`);
+   ev.target.reset();for(const k in cart) delete cart[k];render();
+   st.textContent="تم تسجيل طلبك، سنتصل بك للتأكيد.";
+  }else{
+   const subj=encodeURIComponent("طلب جديد - Momoko Space");
+   const body=encodeURIComponent(text);
+   st.textContent="تم فتح تطبيق البريد، اضغطي إرسال لإتمام الطلب.";
+   location.href=`mailto:${encodeURIComponent(CONFIG.email)}?subject=${subj}&body=${body}`;
+  }
+ }catch(e){
+  st.textContent="تعذر الإرسال التلقائي، تم تجهيز البريد: "+(e.message||e);
+  const subj=encodeURIComponent("طلب جديد - Momoko Space");
+  const body=encodeURIComponent(text);
+  location.href=`mailto:${encodeURIComponent(CONFIG.email)}?subject=${subj}&body=${body}`;
+ }
  $("send").disabled=false;
 };
 render();
